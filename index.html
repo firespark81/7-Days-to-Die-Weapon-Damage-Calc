@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>7 Days to Die Max Stat Calculator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0c0d0f;
+            --bg-sidebar: #121316;
+            --bg-card: #18191f;
+            --bg-card-hover: #1f2129;
+            --bg-card-selected: #252833;
+            --border-color: #262933;
+            --border-glow: rgba(255, 95, 56, 0.3);
+            --text-primary: #e6e9f0;
+            --text-secondary: #9aa0b0;
+            --text-muted: #646a78;
+            --accent: #ff5f38;
+            --accent-hover: #ff7856;
+            --accent-glow: rgba(255, 95, 56, 0.15);
+            --accent-rgb: 255, 95, 56;
+            --success: #10b981;
+            --success-glow: rgba(16, 185, 129, 0.15);
+            --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* App Layout */
+        .app-container {
+            display: flex;
+            flex: 1;
+            height: 100vh;
+            max-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: 380px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .sidebar-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--accent), #ff8d70);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 800;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 12px var(--accent-glow);
+        }
+
+        .logo-text h1 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            background: linear-gradient(to right, #fff, var(--text-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-text p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* Loader & Upload Dropzone */
+        .upload-zone {
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            background-color: rgba(24, 25, 31, 0.4);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--accent);
+            background-color: rgba(255, 95, 56, 0.03);
+        }
+
+        .upload-zone.loaded {
+            border-color: var(--success);
+            background-color: rgba(16, 185, 129, 0.03);
+        }
+
+        .upload-zone svg {
+            width: 24px;
+            height: 24px;
+            color: var(--text-secondary);
+            transition: var(--transition);
+        }
+
+        .upload-zone:hover svg {
+            color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .upload-zone.loaded svg {
+            color: var(--success);
+        }
+
+        .upload-zone span {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .upload-zone .file-name {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            word-break: break-all;
+            margin-top: 4px;
+        }
+
+        #file-input {
+            display: none;
+        }
+
+        /* Search & Filter Section */
+        .search-container {
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px 14px 10px 38px;
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .filter-chips {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            padding: 12px 24px;
+            border-bottom: 1px solid var(--border-color);
+            background-color: rgba(18, 19, 22, 0.5);
+        }
+
+        .chip {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 100px;
+            cursor: pointer;
+            transition: var(--transition);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .chip:hover {
+            color: var(--text-primary);
+            border-color: var(--text-secondary);
+        }
+
+        .chip.active {
+            background-color: var(--accent-glow);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Item List View */
+        .item-list-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 24px;
+        }
+
+        .item-list-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .item-list-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .item-list-container::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        .item-list-container::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        .item-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .item-card:hover {
+            border-color: var(--text-muted);
+            transform: translateX(2px);
+        }
+
+        .item-card.active {
+            background-color: var(--bg-card-selected);
+            border-color: var(--accent);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+        }
+
+        .item-card-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            word-break: break-all;
+        }
+
+        .item-card.active .item-card-title {
+            color: var(--accent);
+        }
+
+        .item-card-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .item-type-badge {
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 2px 6px;
+            border-radius: 4px;
+            letter-spacing: 0.3px;
+        }
+
+        .item-type-badge.melee {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+        }
+
+        .item-type-badge.ranged {
+            background-color: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+        }
+
+        .item-type-badge.other {
+            background-color: rgba(156, 163, 175, 0.1);
+            color: #9ca3af;
+        }
+
+        .item-extends-text {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            overflow: hidden;
+            max-width: 180px;
+        }
+
+        /* Detail Pane Styling */
+        .detail-pane {
+            flex: 1;
+            background-color: var(--bg-main);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .detail-header {
+            padding: 24px 32px;
+            border-bottom: 1px solid var(--border-color);
+            background-color: var(--bg-sidebar);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .detail-title-area {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .detail-title {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .detail-subtitle {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .detail-subtitle .extends-badge {
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+        }
+
+        .tag-container {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 4px;
+        }
+
+        .tag-pill {
+            background-color: rgba(255,255,255,0.03);
+            border: 1px solid var(--border-color);
+            font-size: 0.68rem;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 4px;
+            color: var(--text-secondary);
+        }
+
+        .detail-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-copy {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 16px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px var(--accent-glow);
+        }
+
+        .btn-copy:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-copy:active {
+            transform: translateY(0);
+        }
+
+        .btn-copy svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        /* Override Ko-fi overlay widget positioning on desktop screens */
+        @media (min-width: 901px) {
+            .floatingchat-container-wrap {
+                top: 55px !important;
+                right: 18px !important;
+                bottom: auto !important;
+                left: auto !important;
+            }
+            .floating-chat-kofi-popup-iframe {
+                top: 170px !important;
+                right: 32px !important;
+                bottom: auto !important;
+                left: auto !important;
+            }
+        }
+
+        /* Detail Body */
+        .detail-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        .detail-body::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .detail-body::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .detail-body::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        /* Overview Section: Base Stats Cards */
+        .section-title {
+            font-size: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-primary);
+            border-left: 3px solid var(--accent);
+            padding-left: 10px;
+            margin-bottom: 16px;
+        }
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .stat-overview-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-overview-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--border-color);
+        }
+
+        .stat-overview-card.active-stat::after {
+            background: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .stat-value span {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-left: 4px;
+        }
+
+        /* Stats Table View */
+        .table-container {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: visible;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.15);
+        }
+
+        .stats-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            text-align: left;
+        }
+
+        .stats-table th {
+            background-color: rgba(24, 25, 31, 0.8);
+            padding: 16px 20px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .stats-table th:first-child {
+            border-top-left-radius: 11px;
+        }
+
+        .stats-table th:last-child {
+            border-top-right-radius: 11px;
+        }
+
+        .stats-table td {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        .stats-table tr:last-child td:first-child {
+            border-bottom-left-radius: 11px;
+        }
+
+        .stats-table tr:last-child td:last-child {
+            border-bottom-right-radius: 11px;
+        }
+
+        .stats-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .stats-table tr.group-header {
+            background-color: rgba(255, 95, 56, 0.02);
+        }
+
+        .stats-table tr.group-header td {
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 10px 20px;
+            border-bottom: 1px solid rgba(255, 95, 56, 0.15);
+        }
+
+        .cell-stat-name {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            width: 200px;
+        }
+
+        .cell-stat-name span {
+            display: block;
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-top: 2px;
+        }
+
+        /* Tier Cell Styling */
+        .tier-cell {
+            position: relative;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .tier-cell:hover {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        .tier-cell-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .tier-max-val {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        .tier-base-val {
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* Tooltip Styling */
+        .tier-cell .tooltip {
+            position: absolute;
+            bottom: 110%;
+            left: 50%;
+            transform: translateX(-50%) translateY(5px);
+            background-color: #1e2029;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+            width: 210px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.15s ease, transform 0.15s ease;
+            color: var(--text-secondary);
+            font-size: 0.72rem;
+        }
+
+        .tier-cell:hover .tooltip {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .tooltip-title {
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            padding-bottom: 4px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.75rem;
+        }
+
+        .tooltip-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+
+        .tooltip-row.total {
+            color: var(--accent);
+            font-weight: 700;
+            margin-top: 6px;
+            padding-top: 4px;
+            border-top: 1px dashed var(--border-color);
+        }
+
+        /* Empty State */
+        .empty-state {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            gap: 20px;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            color: var(--text-muted);
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        .empty-state h3 {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .empty-state p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            max-width: 320px;
+            margin-top: 6px;
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.6; }
+            50% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.6; }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 900px) {
+            .app-container {
+                flex-direction: column;
+                overflow: auto;
+                max-height: none;
+                height: auto;
+            }
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+                max-height: none;
+            }
+            .detail-pane {
+                height: 600px;
+            }
+        }
+
+        /* Footer styling */
+        .footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border-color);
+            background-color: var(--bg-sidebar);
+            margin-top: auto; /* Push to bottom of sidebar flex container */
+            flex-shrink: 0;
+        }
+
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .footer-top {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+        }
+
+        .footer-logo {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-card);
+        }
+
+        .footer a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .footer a:hover {
+            color: var(--accent-hover);
+            text-shadow: 0 0 8px var(--accent-glow);
+        }
+
+        .eula-link {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .eula-link:hover {
+            color: var(--accent);
+            text-shadow: 0 0 6px var(--accent-glow);
+        }
+
+        /* EULA Modal Overlay Styling */
+        .eula-overlay {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(6, 9, 20, 0.85);
+            backdrop-filter: blur(5px);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .eula-modal {
+            background-color: var(--bg-card);
+            border: 1.5px solid var(--accent);
+            box-shadow: 0 0 25px rgba(255, 95, 56, 0.25), 0 20px 40px rgba(0,0,0,0.5);
+            width: 100%;
+            max-width: 600px;
+            max-height: 80vh;
+            border-radius: 16px;
+            padding: 28px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            animation: modalSlideIn 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-sizing: border-box;
+        }
+
+        @keyframes modalSlideIn {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .eula-close-x {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            line-height: 1;
+            transition: color 0.2s;
+            outline: none;
+        }
+
+        .eula-close-x:hover {
+            color: var(--accent);
+        }
+
+        .eula-modal h2 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+        }
+
+        .eula-body {
+            overflow-y: auto;
+            flex-grow: 1;
+            margin-bottom: 24px;
+            padding-right: 8px;
+            font-size: 0.92rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            text-align: left;
+        }
+
+        .eula-body::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .eula-body::-webkit-scrollbar-track {
+            background: var(--bg-main);
+            border-radius: 3px;
+        }
+
+        .eula-body::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 3px;
+        }
+
+        .eula-body::-webkit-scrollbar-thumb:hover {
+            background: var(--text-secondary);
+        }
+
+        .eula-body h3 {
+            font-size: 1.05rem;
+            color: var(--text-primary);
+            margin-top: 18px;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .eula-body p {
+            margin-bottom: 12px;
+        }
+
+        .eula-actions {
+            display: flex;
+            justify-content: flex-end;
+            border-top: 1px solid var(--border-color);
+            padding-top: 16px;
+        }
+
+        .btn-close {
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 700;
+            padding: 10px 24px;
+            border-radius: 8px;
+            border: none;
+            background-color: var(--bg-sidebar);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-close:hover {
+            background-color: var(--bg-card-selected);
+            transform: translateY(-1px);
+        }
+
+        /* Video Embed Card & Container */
+        .video-card {
+            margin-top: 0;
+            width: 100%;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+            height: 0;
+            overflow: hidden;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <div class="logo-icon">7D</div>
+                    <div class="logo-text">
+                        <h1>Max Damage Calc</h1>
+                        <p>7 Days to Die Item Stat Parser</p>
+                    </div>
+                </div>
+
+                <!-- XML File Uploader -->
+                <label for="file-input">
+                    <div id="upload-box" class="upload-zone">
+                        <svg id="upload-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+                        </svg>
+                        <span id="upload-status">Load items.xml</span>
+                        <div id="upload-filename" class="file-name">Click or drag & drop file here</div>
+                    </div>
+                </label>
+                <input type="file" id="file-input" accept=".xml">
+
+                <!-- Search box -->
+                <div class="search-container">
+                    <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.602 10.602z" />
+                    </svg>
+                    <input type="text" id="search-box" class="search-input" placeholder="Search items (e.g. IronPickaxe)..." disabled>
+                </div>
+            </div>
+
+            <!-- Category Filters -->
+            <div class="filter-chips">
+                <span class="chip active" data-filter="all">All</span>
+                <span class="chip" data-filter="melee">Melee</span>
+                <span class="chip" data-filter="ranged">Ranged</span>
+                <span class="chip" data-filter="tools">Tools</span>
+            </div>
+
+            <!-- Items List -->
+            <div id="item-list" class="item-list-container">
+                <!-- Loaded dynamically -->
+                <div class="empty-state" style="padding: 20px;">
+                    <p style="font-size: 0.8rem; color: var(--text-muted)">Please upload items.xml to populate lists</p>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="footer">
+                <div class="footer-content">
+                    <div class="footer-top">
+                        <img class="footer-logo" src="data:image/png;base64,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" alt="Firespark81 Logo" />
+                        <span>A Tool By <a href="https://www.youtube.com/firespark81" target="_blank">Firespark81</a></span>
+                    </div>
+                    <div class="eula-link-container">
+                        <a href="#" class="eula-link" onclick="openEULA(event)">End User License Agreement</a>
+                    </div>
+                </div>
+            </footer>
+        </div>
+
+        <!-- Main Detail Pane -->
+        <div id="detail-pane" class="detail-pane">
+            <div class="empty-state" style="max-width: 640px; margin: auto; justify-content: flex-start; padding-top: 40px; gap: 24px;">
+                <div style="text-align: center;">
+                    <h3 style="font-size: 1.3rem; margin-bottom: 8px;">How To Use It</h3>
+                    <p style="font-size: 0.88rem; color: var(--text-secondary);">
+                        Load your <code>items.xml</code> file, then search and select any item from the sidebar to calculate its base and quality tier max stats.
+                    </p>
+                </div>
+                <div class="video-card">
+                    <div class="video-container">
+                        <iframe 
+                            src="https://www.youtube.com/embed/r4hBlTw7vPc?autoplay=1&mute=1&loop=1&playlist=r4hBlTw7vPc" 
+                            title="YouTube video player" 
+                            frameborder="0" 
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                            referrerpolicy="strict-origin-when-cross-origin" 
+                            allowfullscreen>
+                        </iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+function e(){fetch("items.xml").then(e=>{if(!e.ok)throw new Error(`HTTP error! status: ${e.status}`);return e.text()}).then(e=>{t(e,"items.xml (auto-loaded)")}).catch(e=>{console.warn("Auto-loading items.xml failed (this is expected if running locally via file:// CORS rules, or if the file isn't uploaded yet). Manual upload is active.",e)})}function t(e,t){try{M.textContent="Parsing File...",T.textContent=t;const a=(new DOMParser).parseFromString(e,"text/xml"),n=a.querySelector("parsererror");if(n)throw new Error(n.textContent);h={},y={},x=null;const s=a.getElementsByTagName("item");for(let e of s){const t=e.getAttribute("name");t&&(h[t]=e)}const i=Object.keys(h).length;if(0===i)throw new Error("No <item> elements found in XML.");E.classList.add("loaded"),M.textContent="Loaded Successfully",T.textContent=`${i} items parsed`,C.disabled=!1,C.placeholder="Search items...";for(let e in h)o(e);p(),m()}catch(e){console.error(e),E.classList.remove("loaded"),M.textContent="Error Parsing XML",T.textContent=e.message.substring(0,80)+"...",alert("Error parsing items.xml: "+e.message)}}function a(){const e=L.files[0];if(!e)return;const a=new FileReader;a.onload=function(a){t(a.target.result,e.name)},a.readAsText(e)}function n(e,t){const a=e.querySelector(`:scope > property[name="${t}"]`);return a?a.getAttribute("value"):null}function s(e){const t=[];for(let a of e.querySelectorAll(":scope > stat")){const e=a.getAttribute("name"),n=a.getAttribute("value");if(e&&n){const a=n.split(",").map(e=>parseFloat(e.trim()));t.push({name:e,quality:a[0]||0,min:void 0!==a[3]?a[3]:0,max:void 0!==a[4]?a[4]:0})}}return t}function i(e){const t=[];for(let a of e.querySelectorAll("passive_effect"))t.push({name:a.getAttribute("name"),operation:a.getAttribute("operation")||"base_set",value:a.getAttribute("value")||"0",tier:a.getAttribute("tier")||null,tags:a.getAttribute("tags")?a.getAttribute("tags").split(",").map(e=>e.trim()):[]});return t}function o(e,t=new Set){if(y[e])return y[e];if(!h[e])return null;if(t.has(e))return console.warn(`Circular inheritance detected for item: ${e}`),null;t.add(e);const a=h[e],r=n(a,"Extends");let l=null;r&&(l=o(r,t));const c={name:e,tags:n(a,"Tags")||(l?l.tags:""),displayType:n(a,"DisplayType")||(l?l.displayType:""),extends:r,showQuality:n(a,"ShowQuality")||(l?l.showQuality:""),rawEffectGroups:[],passiveEffects:[],stats:[]},d=a.querySelector(":scope > stats");d?c.stats=s(d):l&&(c.stats=JSON.parse(JSON.stringify(l.stats)));const u=l&&l.rawEffectGroups||[],m=Array.from(a.querySelectorAll(":scope > effect_group")),p=new Set(m.map(e=>e.getAttribute("name")).filter(Boolean)),f=p.has(e),g=[];for(let e of u){const t=e.name;if(t){if(t===r&&f)continue;if(p.has(t))continue}g.push(e)}for(let e of m){const t=e.getAttribute("name");g.push({name:t,effects:i(e)})}c.rawEffectGroups=g,c.passiveEffects=[];for(let e of g)for(let t of e.effects){const a="Power Attack"===e.name||t.tags&&(t.tags.includes("secondary")||t.tags.includes("power"));c.passiveEffects.push({...t,isPower:a})}return y[e]=c,c}function r(e,t){if(!e.value)return 0;const a=e.value.split(",").map(e=>parseFloat(e.trim()));if(!e.tier)return 1===a.length?a[0]:a.length>=t?a[t-1]:a[a.length-1];const n=e.tier.split(",").map(e=>parseInt(e.trim()));if(n.length===a.length){const e=n.indexOf(t);if(-1!==e)return a[e];if(t<n[0])return 0;if(t>n[n.length-1])return a[a.length-1];for(let e=0;e<n.length-1;e++)if(t>=n[e]&&t<=n[e+1]){const s=n[e],i=n[e+1],o=a[e];return o+(t-s)*(a[e+1]-o)/(i-s)}}if(2===n.length&&2===a.length){const e=n[0],s=n[1],i=a[0],o=a[1];return t<e?0:t>s?o:i+(t-e)*(o-i)/(s-e)}return 1===n.length?t===n[0]?a[0]:0:a[0]}function l(e,t,a,n){const s=e.passiveEffects.filter(e=>e.name.toLowerCase()===t.toLowerCase()&&e.isPower===n);let i=0,o=!1,c=0,d=0;if(s.forEach(e=>{const t=r(e,a);"base_set"===e.operation?(i+=t,o=!0):"base_add"===e.operation?c+=t:"perc_add"===e.operation&&(d+=t)}),n&&!o){return(l(e,t,a,!1)+c)*(1+d)}return(i+c)*(1+d)}function c(e,t,a){let n=0,s=0;const i=(e,t)=>e<0?Math.min(e,t):Math.max(e,t);return e.stats.forEach(e=>{if(e.name.toLowerCase()===t.toLowerCase())if(0===e.quality)n=i(e.min,e.max);else if(e.quality===a){const t=i(e.min,e.max);s=0===s?t:t<0?Math.min(s,t):Math.max(s,t)}}),{baseRoll:n,qualRoll:s}}function d(e){if("true"!==e.showQuality)return!1;const t=new Set(e.passiveEffects.map(e=>e.name.toLowerCase())),a=t.has("entitydamage")&&t.has("blockdamage")&&t.has("attacksperminute")&&t.has("staminaloss")&&t.has("degradationmax"),n=t.has("entitydamage")&&t.has("magazinesize")&&t.has("roundsperminute")&&t.has("damagefalloffrange")&&t.has("degradationmax");return a||n}function u(e){$.innerHTML=`\n                <div class="empty-state">\n                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">\n                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />\n                    </svg>\n                    <h3>No Item Selected</h3>\n                    <p id="empty-detail-desc">${e}</p>\n                </div>\n            `}function m(){$.innerHTML='\n                <div class="empty-state" style="max-width: 640px; margin: auto; justify-content: flex-start; padding-top: 40px; gap: 24px;">\n                    <div style="text-align: center;">\n                        <h3 style="font-size: 1.3rem; margin-bottom: 8px;">How To Use It</h3>\n                        <p style="font-size: 0.88rem; color: var(--text-secondary);">\n                            Load your <code>items.xml</code> file, then search and select any item from the sidebar to calculate its base and quality tier max stats.\n                        </p>\n                    </div>\n                    <div class="video-card">\n                        <div class="video-container">\n                            <iframe \n                                src="https://www.youtube.com/embed/r4hBlTw7vPc?autoplay=1&mute=1&loop=1&playlist=r4hBlTw7vPc" \n                                title="YouTube video player" \n                                frameborder="0" \n                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" \n                                referrerpolicy="strict-origin-when-cross-origin" \n                                allowfullscreen>\n                            </iframe>\n                        </div>\n                    </div>\n                </div>\n            '}function p(){const e=C.value.toLowerCase().trim(),t=S;t.innerHTML="",w=Object.keys(y).filter(t=>{const a=y[t];if(!d(a))return!1;const n=a.tags.toLowerCase(),s=a.displayType.toLowerCase();if("melee"===b){if(!n.includes("melee")&&!s.includes("melee"))return!1}else if("ranged"===b){if(!n.includes("ranged")&&!n.includes("gun")&&!s.includes("ranged"))return!1}else if("tools"===b&&!n.includes("tool")&&!n.includes("harvest")&&!s.includes("tool"))return!1;return t.toLowerCase().includes(e)}),w.sort(),0!==w.length?w.forEach(e=>{const a=y[e],n=document.createElement("div");n.className="item-card "+(e===x?"active":""),n.onclick=()=>f(e);let s=e.replace(/^meleeToolRepair/,"").replace(/^meleeTool/,"").replace(/^meleeWpn/,"").replace(/^gun/,"").replace(/([A-Z])/g," $1").trim(),i="other",o="Item";const r=a.tags.toLowerCase(),l=a.displayType.toLowerCase();r.includes("tool")||l.includes("tool")?(i="melee",o="Tool"):r.includes("melee")||l.includes("melee")?(i="melee",o="Melee"):(r.includes("ranged")||r.includes("gun")||l.includes("ranged"))&&(i="ranged",o="Ranged"),n.innerHTML=`\n                    <div class="item-card-title" title="${e}">${s}</div>\n                    <div class="item-card-meta">\n                        <span class="item-extends-text" title="Extends: ${a.extends||"None"}">${a.extends?"Extends: "+a.extends.replace(/^(meleeTool|meleeWpn|gun)/,""):""}</span>\n                        <span class="item-type-badge ${i}">${o}</span>\n                    </div>\n                `,t.appendChild(n)}):t.innerHTML='\n                    <div class="empty-state" style="padding: 20px;">\n                        <p style="font-size: 0.8rem; color: var(--text-muted)">No items match your search</p>\n                    </div>\n                '}function f(e){x=e;const t=S.querySelectorAll(".item-card"),a=w.indexOf(e);t.forEach((e,t)=>{t===a?e.classList.add("active"):e.classList.remove("active")}),v(y[e])}function g(e,t){if(null==e||isNaN(e))return"-";const a=t.toLowerCase();return a.includes("degradation")||a.includes("magazine")||a.includes("slots")?Math.round(e).toString():parseFloat(e.toFixed(2)).toString()}function v(e){function t(t,a,n){let s=`<tr><td class="cell-stat-name">${a} <span>${n?"Power Attack":"Normal / Primary"}</span></td>`;for(let i=1;i<=6;i++){const o=l(e,t,i,n),r=c(e,t,i),d=1+r.baseRoll+r.qualRoll,u=o*d,m=g(o,t),p=g(u,t);s+=`\n                        <td class="tier-cell">\n                            <div class="tier-cell-wrapper">\n                                <span class="tier-max-val">${p}</span>\n                                <span class="tier-base-val">${m}</span>\n                            </div>\n                            <div class="tooltip">\n                                <div class="tooltip-title">${a} (Tier ${i})</div>\n                                <div class="tooltip-row"><span>Base Value:</span> <span>${m}</span></div>\n                                <div class="tooltip-row"><span>Base Roll:</span> <span>+${(100*r.baseRoll).toFixed(1)}%</span></div>\n                                <div class="tooltip-row"><span>Quality Roll:</span> <span>+${(100*r.qualRoll).toFixed(1)}%</span></div>\n                                <div class="tooltip-row"><span>Total Mult:</span> <span>x${d.toFixed(2)}</span></div>\n                                <div class="tooltip-row total"><span>Max Roll:</span> <span>${p}</span></div>\n                            </div>\n                        </td>\n                    `}return s+="</tr>",s}const a=e.name.replace(/^meleeToolRepair/,"").replace(/^meleeTool/,"").replace(/^meleeWpn/,"").replace(/^gun/,"").replace(/([A-Z])/g," $1").trim(),n=(e.tags?e.tags.split(",").map(e=>e.trim()).filter(Boolean):[]).map(e=>`<span class="tag-pill">${e}</span>`).join(""),s=[{id:"EntityDamage",name:"Entity Damage"},{id:"BlockDamage",name:"Block Damage"},{id:"AttacksPerMinute",name:"Attacks Per Minute"},{id:"RoundsPerMinute",name:"Rounds Per Minute (RPM)"},{id:"StaminaLoss",name:"Stamina Loss"},{id:"DegradationMax",name:"Max Durability"},{id:"MagazineSize",name:"Magazine Size"},{id:"DamageFalloffRange",name:"Falloff Range"}],i=s.filter(t=>{const a=e.passiveEffects.some(e=>e.name.toLowerCase()===t.id.toLowerCase()),n=e.stats.some(e=>e.name.toLowerCase()===t.id.toLowerCase());return a||n});let o="";i.forEach(t=>{const a=l(e,t.id,1,!1);0===a||isNaN(a)||(o+=`\n                        <div class="stat-overview-card">\n                            <span class="stat-label">${t.name}</span>\n                            <span class="stat-value">${g(a,t.id)}</span>\n                        </div>\n                    `)});const r=["EntityDamage","BlockDamage","StaminaLoss"].filter(t=>e.passiveEffects.some(e=>e.name.toLowerCase()===t.toLowerCase()&&e.isPower));let d='\n                <table class="stats-table">\n                    <thead>\n                        <tr>\n                            <th>Stat Name</th>\n                            <th>Tier 1</th>\n                            <th>Tier 2</th>\n                            <th>Tier 3</th>\n                            <th>Tier 4</th>\n                            <th>Tier 5</th>\n                            <th>Tier 6</th>\n                        </tr>\n                    </thead>\n                    <tbody>\n            ';d+='<tr class="group-header"><td colspan="7">Primary Attack Stats</td></tr>',i.forEach(e=>{d+=t(e.id,e.name,!1)}),r.length>0&&(d+='<tr class="group-header"><td colspan="7">Power Attack (Secondary)</td></tr>',r.forEach(e=>{const a=s.find(t=>t.id===e).name;d+=t(e,a,!0)})),d+="\n                    </tbody>\n                </table>\n            ",$.innerHTML=`\n                <div class="detail-header">\n                    <div class="detail-title-area">\n                        <h2 class="detail-title">${a}</h2>\n                        <div class="detail-subtitle">\n                            <span>XML Name: ${e.name}</span>\n                            ${e.extends?`<span class="extends-badge">extends ${e.extends}</span>`:""}\n                        </div>\n                        <div class="tag-container">${n}</div>\n                    </div>\n                    <div class="detail-actions">\n                        <button class="btn-copy" onclick="copyStatsToClipboard('${e.name}')">\n                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">\n                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H5.25m11.9-3.664A2.251 2.251 0 0015 2.25h-3a2.251 2.251 0 00-2.15 1.588M16.25 7.5a2.25 2.25 0 00-2.25-2.25h-3A2.25 2.25 0 008.75 7.5m7.5 0v11.25c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.5m10.5 0h-10.5" />\n                            </svg>\n                            Copy Max Stats\n                        </button>\n                    </div>\n                </div>\n                \n                <div class="detail-body">\n                    <div>\n                        <h3 class="section-title">Base Stats Overview (Tier 1 Baseline)</h3>\n                        <div class="overview-grid">${o}</div>\n                    </div>\n                    \n                    <div>\n                        <h3 class="section-title">Quality Tier Calculations (T1 to T6)</h3>\n                        <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 12px; margin-top: -8px;">\n                            Hover over any cell to see the base value and quality rolls formula details. Max Roll figures prominently, with base values shown underneath.\n                        </p>\n                        <div class="table-container">${d}</div>\n                    </div>\n                </div>\n            `}function copyStatsToClipboard(e){function t(e,t,n){let s=[];for(let t=1;t<=6;t++){const i=l(a,e,t,n),o=c(a,e,t),r=i*(1+o.baseRoll+o.qualRoll);s.push(g(r,e))}return`${t} (${n?"Power Attack":"Primary"}): T1-T6 = [${s.join(", ")}]\n`}const a=y[e];if(!a)return;const n=[{id:"EntityDamage",name:"Entity Damage"},{id:"BlockDamage",name:"Block Damage"},{id:"AttacksPerMinute",name:"Attacks Per Minute"},{id:"RoundsPerMinute",name:"Rounds Per Minute (RPM)"},{id:"StaminaLoss",name:"Stamina Loss"},{id:"DegradationMax",name:"Max Durability"},{id:"MagazineSize",name:"Magazine Size"},{id:"DamageFalloffRange",name:"Falloff Range"}],s=n.filter(e=>{const t=a.passiveEffects.some(t=>t.name.toLowerCase()===e.id.toLowerCase()),n=a.stats.some(t=>t.name.toLowerCase()===e.id.toLowerCase());return t||n});let i=`Max Stats for ${e}:\n\n`;s.forEach(e=>{i+=t(e.id,e.name,!1)});const o=["EntityDamage","BlockDamage","StaminaLoss"].filter(e=>a.passiveEffects.some(t=>t.name.toLowerCase()===e.toLowerCase()&&t.isPower));o.length>0&&(i+="\n",o.forEach(e=>{const a=n.find(t=>t.id===e).name;i+=t(e,a,!0)})),navigator.clipboard.writeText(i).then(()=>{alert(`Max stats for ${e} copied to clipboard!`)}).catch(e=>{console.error("Clipboard copy failed:",e),alert("Failed to copy. Here is the data:\n\n"+i)})}function openEULA(e){e&&e.preventDefault(),document.getElementById("eula-modal-overlay").style.display="flex"}function closeEULA(){document.getElementById("eula-modal-overlay").style.display="none"}let h={},y={},w=[],x=null,b="all";const L=document.getElementById("file-input"),E=document.getElementById("upload-box"),M=document.getElementById("upload-status"),T=document.getElementById("upload-filename"),C=document.getElementById("search-box"),S=document.getElementById("item-list"),$=document.getElementById("detail-pane"),A=document.querySelectorAll(".chip");L.addEventListener("change",a),E.addEventListener("dragover",e=>{e.preventDefault(),E.classList.add("hover")}),E.addEventListener("dragleave",()=>E.classList.remove("hover")),E.addEventListener("drop",e=>{e.preventDefault(),E.classList.remove("hover"),e.dataTransfer.files.length>0&&(L.files=e.dataTransfer.files,a())}),C.addEventListener("input",()=>{p(),C.value.trim().length>0&&!x?u("Select an item from the filtered sidebar to view its base and quality tier max stats."):0!==C.value.trim().length||x||"all"!==b||m()}),A.forEach(e=>{e.addEventListener("click",()=>{A.forEach(e=>e.classList.remove("active")),e.classList.add("active"),b=e.getAttribute("data-filter"),p(),"all"===b||x?"all"!==b||x||0!==C.value.trim().length||m():u("Select an item from the filtered sidebar to view its base and quality tier max stats.")})}),window.addEventListener("keydown",e=>{"/"===e.key&&document.activeElement!==C&&(e.preventDefault(),C.focus(),C.select())}),window.addEventListener("DOMContentLoaded",()=>{e()}),window.addEventListener("click",function(e){const t=document.getElementById("eula-modal-overlay");e.target===t&&closeEULA()});
+    </script>
+
+    <!-- EULA Popup Modal Overlay -->
+    <div id="eula-modal-overlay" class="eula-overlay">
+        <div class="eula-modal">
+            <button class="eula-close-x" onclick="closeEULA()">&times;</button>
+            <h2>End User License Agreement (EULA)</h2>
+            <div class="eula-body">
+                <p><strong>Tool:</strong> 7 Days to Die Max Damage Calculator</p>
+                <p><strong>Creator:</strong> Firespark81</p>
+                <p>By accessing or using the 7 Days to Die Max Damage Calculator ("the Tool"), you agree to be bound by the terms of this agreement. If you do not agree to these terms, do not use the Tool.</p>
+                
+                <h3>1. License Grant</h3>
+                <p>Firespark81 grants you a limited, personal, non-exclusive, non-transferable, and revocable license to use the Tool strictly for personal, non-commercial entertainment purposes.</p>
+                
+                <h3>2. Restrictions</h3>
+                <p>You are explicitly prohibited from doing any of the following:</p>
+                <p><strong>Copying and Hosting:</strong> You may not copy, download, frame, or host the Tool (or its source code) on any other website, server, or platform.</p>
+                <p><strong>Modification:</strong> You may not edit, modify, alter, reverse-engineer, or create derivative works based on the Tool's HTML, CSS, JavaScript, or associated assets.</p>
+                <p><strong>Commercial Use:</strong> You may not use the Tool, or any part of it, for commercial purposes. This includes selling access, gating it behind a paywall, generating ad revenue by hosting it, or utilizing it to promote a business or service.</p>
+                
+                <h3>3. Intellectual Property</h3>
+                <p>All rights, title, and interest in and to the Tool, including all code, design, text, and copyrights, are owned exclusively by Firespark81. The Tool is licensed to you, not sold.</p>
+                
+                <h3>4. Termination</h3>
+                <p>This license is effective until terminated. Firespark81 reserves the right to terminate your license immediately and without notice if you fail to comply with any term of this EULA. Upon termination, you must immediately cease all use of the Tool and destroy any unauthorized copies in your possession.</p>
+                
+                <h3>5. Disclaimer of Warranty</h3>
+                <p>The Tool is provided "AS IS," without warranty of any kind, express or implied. Firespark81 does not guarantee that the Tool will function uninterrupted, be error-free, or remain available.</p>
+                
+                <h3>6. Limitation of Liability</h3>
+                <p>In no event shall Firespark81 be liable for any direct, indirect, incidental, or consequential damages arising out of your use or inability to use the Tool.</p>
+            </div>
+            <div class="eula-actions">
+                <button class="btn-close" onclick="closeEULA()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ko-fi Overlay Widget -->
+    <script src='https://storage.ko-fi.com/cdn/scripts/overlay-widget.js'></script>
+    <script>
+      kofiWidgetOverlay.draw('firespark81', {
+        'type': 'floating-chat',
+        'floating-chat.donateButton.text': 'Support me',
+        'floating-chat.donateButton.background-color': '#f45d22',
+        'floating-chat.donateButton.text-color': '#fff'
+      });
+    </script>
+</body>
+</html>
